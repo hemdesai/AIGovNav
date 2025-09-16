@@ -1,10 +1,9 @@
 { pkgs }: {
   deps = [
-    pkgs.nodejs-18_x
+    pkgs.nodejs-20
     pkgs.nodePackages.typescript
     pkgs.nodePackages.typescript-language-server
-    pkgs.postgresql_15
-    pkgs.redis
+    pkgs.sqlite
     pkgs.git
     pkgs.openssl
     pkgs.pkg-config

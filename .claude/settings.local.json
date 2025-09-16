@@ -82,7 +82,8 @@
       "Read(//c/**)",
       "Bash(npx kill-port:*)",
       "Bash(start \"\" \"http://localhost:5176\")",
-      "Bash(start \"\" \"http://localhost:5173\")"
+      "Bash(start \"\" \"http://localhost:5173\")",
+      "Bash(git checkout:*)"
     ],
     "deny": [],
     "ask": []
