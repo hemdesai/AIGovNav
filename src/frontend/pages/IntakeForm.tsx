@@ -221,12 +221,24 @@ export const IntakeForm: React.FC = () => {
         body: JSON.stringify(submissionData)
       });
 
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Response error:', errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
       const result = await response.json();
 
       if (result.success) {
-        navigate(`/intake/${result.data.id}/success`);
+        // Handle both formats: direct id or nested intake.id
+        const intakeId = result.data.id || (result.data.intake && result.data.intake.id);
+        if (intakeId) {
+          navigate(`/intake/${intakeId}/success`);
+        } else {
+          navigate('/intake');
+        }
       } else {
-        alert(`Error: ${result.error || 'Unknown error occurred'}`);
+        alert(`Error: ${result.error || result.message || 'Unknown error occurred'}`);
       }
     } catch (error) {
       console.error('Submission error:', error);

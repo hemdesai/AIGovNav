@@ -3,27 +3,20 @@
  */
 
 import React, { useState } from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  FileInput, 
-  Database, 
-  FileText, 
-  User, 
-  LogOut,
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  FileInput,
+  Database,
+  FileText,
   Menu,
   X,
-  ChevronDown,
   Bell
 } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
 
 export const Layout: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -31,11 +24,6 @@ export const Layout: React.FC = () => {
     { name: 'AI Registry', href: '/registry', icon: Database },
     { name: 'Policy Packs', href: '/policy-packs', icon: FileText },
   ];
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -125,50 +113,9 @@ export const Layout: React.FC = () => {
                   <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
                 </button>
 
-                {/* User menu */}
-                <div className="relative">
-                  <button
-                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                    className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100"
-                  >
-                    <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-                      <User className="h-5 w-5 text-gray-600" />
-                    </div>
-                    <span className="hidden md:block text-sm font-medium text-gray-700">
-                      {user?.email || 'User'}
-                    </span>
-                    <ChevronDown className="h-4 w-4 text-gray-500" />
-                  </button>
-
-                  {isUserMenuOpen && (
-                    <>
-                      <div 
-                        className="fixed inset-0 z-10" 
-                        onClick={() => setIsUserMenuOpen(false)}
-                      />
-                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20">
-                        <Link
-                          to="/profile"
-                          className="flex items-center space-x-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                          onClick={() => setIsUserMenuOpen(false)}
-                        >
-                          <User className="h-4 w-4" />
-                          <span>Profile</span>
-                        </Link>
-                        <hr className="border-gray-200" />
-                        <button
-                          onClick={() => {
-                            setIsUserMenuOpen(false);
-                            handleLogout();
-                          }}
-                          className="flex items-center space-x-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-                        >
-                          <LogOut className="h-4 w-4" />
-                          <span>Logout</span>
-                        </button>
-                      </div>
-                    </>
-                  )}
+                {/* Demo Mode Indicator */}
+                <div className="flex items-center px-3 py-1 bg-green-100 rounded-lg">
+                  <span className="text-sm font-medium text-green-800">Demo Mode</span>
                 </div>
               </div>
             </div>

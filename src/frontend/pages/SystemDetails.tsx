@@ -104,27 +104,45 @@ export const SystemDetails: React.FC = () => {
 
   const getRiskLevelConfig = (level: string | null) => {
     const configs = {
-      'PROHIBITED': { 
+      'PROHIBITED': {
         label: 'Unacceptable',
-        icon: AlertTriangle, 
+        icon: AlertTriangle,
         color: 'text-red-600 bg-red-50 border-red-200',
         bgColor: 'bg-red-100'
       },
-      'HIGH_RISK': { 
+      'HIGH': {
         label: 'High Risk',
-        icon: AlertCircle, 
+        icon: AlertCircle,
         color: 'text-orange-600 bg-orange-50 border-orange-200',
         bgColor: 'bg-orange-100'
       },
-      'LIMITED_RISK': { 
+      'HIGH_RISK': {
+        label: 'High Risk',
+        icon: AlertCircle,
+        color: 'text-orange-600 bg-orange-50 border-orange-200',
+        bgColor: 'bg-orange-100'
+      },
+      'LIMITED': {
         label: 'Limited Risk',
-        icon: Shield, 
+        icon: Shield,
         color: 'text-yellow-600 bg-yellow-50 border-yellow-200',
         bgColor: 'bg-yellow-100'
       },
-      'MINIMAL_RISK': { 
+      'LIMITED_RISK': {
+        label: 'Limited Risk',
+        icon: Shield,
+        color: 'text-yellow-600 bg-yellow-50 border-yellow-200',
+        bgColor: 'bg-yellow-100'
+      },
+      'MINIMAL': {
         label: 'Minimal Risk',
-        icon: CheckCircle, 
+        icon: CheckCircle,
+        color: 'text-green-600 bg-green-50 border-green-200',
+        bgColor: 'bg-green-100'
+      },
+      'MINIMAL_RISK': {
+        label: 'Minimal Risk',
+        icon: CheckCircle,
         color: 'text-green-600 bg-green-50 border-green-200',
         bgColor: 'bg-green-100'
       }
@@ -206,7 +224,7 @@ export const SystemDetails: React.FC = () => {
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{system.systemName}</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{system.name}</h1>
             <p className="text-sm text-gray-600 mt-1">System ID: {system.id}</p>
           </div>
         </div>
@@ -226,7 +244,7 @@ export const SystemDetails: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600 mb-1">Risk Level</p>
-          <p className="text-lg font-semibold text-yellow-600 capitalize">{system.riskLevel}</p>
+          <p className="text-lg font-semibold text-yellow-600 capitalize">{system.riskLevel || 'Unclassified'}</p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600 mb-1">Status</p>
@@ -251,11 +269,11 @@ export const SystemDetails: React.FC = () => {
             <div className="p-6 space-y-4">
               <div>
                 <p className="text-sm font-medium text-gray-700 mb-1">Description</p>
-                <p className="text-gray-600">{system.systemDescription}</p>
+                <p className="text-gray-600">{system.description}</p>
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-700 mb-1">Purpose</p>
-                <p className="text-gray-600">{system.systemPurpose}</p>
+                <p className="text-gray-600">{system.purpose}</p>
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-700 mb-1">Intended Use</p>
@@ -356,13 +374,13 @@ export const SystemDetails: React.FC = () => {
                   <div>
                     <p className="text-sm font-medium text-gray-700">Assessed</p>
                     <p className="text-sm text-gray-600">
-                      {new Date(latestAssessment.assessedAt).toLocaleString()}
+                      {latestAssessment ? new Date(latestAssessment.assessedAt).toLocaleString() : 'Not assessed'}
                     </p>
                   </div>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-700 mb-2">Rationale</p>
-                  <p className="text-sm text-gray-600">{latestAssessment.rationale}</p>
+                  <p className="text-sm text-gray-600">{latestAssessment ? latestAssessment.rationale : 'No assessment available'}</p>
                 </div>
               </div>
             </div>
@@ -387,7 +405,7 @@ export const SystemDetails: React.FC = () => {
               <div>
                 <p className="text-sm text-gray-600">Last Modified</p>
                 <p className="text-sm font-medium text-gray-900">
-                  {new Date(system.lastModified).toLocaleDateString()}
+                  {new Date(system.updatedAt).toLocaleDateString()}
                 </p>
               </div>
             </div>

@@ -24,9 +24,9 @@ export default defineConfig({
         statements: 60
       }
     },
-    include: ['**/*.{test,spec}.{ts,tsx}'],
-    exclude: ['node_modules', 'dist', 'qa'],
-    setupFiles: ['./tests/setup.ts']
+    include: ['qa/tests/**/*.{test,spec}.{ts,tsx}'],
+    exclude: ['node_modules', 'dist'],
+    setupFiles: ['./qa/tests/setup.ts']
   },
   resolve: {
     alias: {

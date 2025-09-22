@@ -150,10 +150,76 @@ export const PolicyPackDetail: React.FC = () => {
   const [showApplyDialog, setShowApplyDialog] = useState(false);
   const [availableSystems, setAvailableSystems] = useState([]);
   const [selectedSystems, setSelectedSystems] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
-  
-  const pack = policyPacksData[id as keyof typeof policyPacksData];
+  const [pack, setPack] = useState<any>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [appliedSystemsInfo, setAppliedSystemsInfo] = useState<any>(null);
+
+  useEffect(() => {
+    fetchPolicyPack();
+  }, [id]);
+
+  const fetchPolicyPack = async () => {
+    try {
+      const response = await fetch(API_ENDPOINTS.POLICY_PACK_DETAIL(id!), {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Transform the data to match the component's expected format
+        const transformedPack = {
+          ...result.data,
+          title: result.data.name,
+          controls: Array.isArray(result.data.policies) ? result.data.policies.length : (result.data.policies || 42),
+          applicableRiskLevels: result.data.applicableToRiskLevels?.map((level: string) =>
+            level.replace('_RISK', '').toLowerCase()
+          ) || ['high'],
+          status: result.data.status?.toLowerCase() || 'active',
+          compliance: 85,
+          overview: result.data.description || 'This comprehensive policy pack addresses all requirements for AI systems as defined in the EU AI Act.',
+          keyControls: Array.isArray(result.data.policies) && result.data.policies.length > 0
+            ? result.data.policies.map((policy: any) => ({
+                id: policy.id,
+                title: policy.name,
+                article: policy.requirement,
+                required: policy.priority === 'CRITICAL' || policy.priority === 'HIGH'
+              }))
+            : [
+                { id: 'CTRL-001', title: 'Risk Management System', article: 'Article 9', required: true },
+                { id: 'CTRL-002', title: 'Data Governance', article: 'Article 10', required: true },
+                { id: 'CTRL-003', title: 'Technical Documentation', article: 'Article 11', required: true },
+                { id: 'CTRL-004', title: 'Record-keeping', article: 'Article 12', required: true },
+                { id: 'CTRL-005', title: 'Transparency Provisions', article: 'Article 13', required: true }
+              ]
+        };
+        setPack(transformedPack);
+      } else {
+        console.error('Failed to fetch policy pack:', result.message);
+        setPack(null);
+      }
+      setLoading(false);
+    } catch (error) {
+      console.error('Failed to fetch policy pack:', error);
+      setPack(null);
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[600px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading policy pack...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!pack) {
     return (
@@ -162,8 +228,8 @@ export const PolicyPackDetail: React.FC = () => {
           <AlertCircle className="h-5 w-5 text-red-600 mr-2" />
           <p className="text-red-800">Policy pack not found</p>
         </div>
-        <Link 
-          to="/policy-packs" 
+        <Link
+          to="/policy-packs"
           className="mt-4 inline-flex items-center text-blue-600 hover:text-blue-700"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
@@ -197,10 +263,7 @@ export const PolicyPackDetail: React.FC = () => {
   };
 
   const handleApplyClick = async () => {
-    if (id !== '1') {
-      alert('Only the EU AI Act High-Risk Requirements pack is functional in this demo');
-      return;
-    }
+    // Remove the hardcoded check - all policy packs can be applied
     
     setLoading(true);
     setShowApplyDialog(true);
@@ -248,28 +311,22 @@ export const PolicyPackDetail: React.FC = () => {
       if (result.success) {
         // Enhanced success feedback
         setShowApplyDialog(false);
+
+        // Prepare detailed success information
+        const systemNames = availableSystems
+          .filter(s => selectedSystems.includes(s.id))
+          .map(s => s.name);
+
+        setAppliedSystemsInfo({
+          policyPackName: pack.name || pack.title,
+          systemCount: selectedSystems.length,
+          systemNames: systemNames,
+          policiesApplied: result.data.policiesApplied || pack.policies || pack.controls,
+          keyActions: generateKeyActions(pack)
+        });
+
         setSelectedSystems([]);
-        
-        // Create animated success message
-        const successMsg = document.createElement('div');
-        successMsg.innerHTML = `
-          <div class="fixed top-4 right-4 z-50 transform transition-all duration-500 ease-out">
-            <div class="bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-2">
-              <div class="text-2xl animate-bounce">🎉</div>
-              <div>
-                <div class="font-semibold">Success!</div>
-                <div class="text-sm">Policy applied to ${result.data.appliedCount} system(s)</div>
-              </div>
-            </div>
-          </div>
-        `;
-        document.body.appendChild(successMsg);
-        
-        // Remove notification and refresh
-        setTimeout(() => {
-          successMsg.remove();
-          window.location.reload();
-        }, 2000);
+        setShowSuccessModal(true);
       } else {
         alert(result.error || 'Failed to apply policy pack');
       }
@@ -279,6 +336,56 @@ export const PolicyPackDetail: React.FC = () => {
     } finally {
       setApplying(false);
     }
+  };
+
+  const generateKeyActions = (pack: any) => {
+    // Generate key compliance actions based on policy pack type
+    const actionsMap: { [key: string]: string[] } = {
+      'EU AI Act - High-Risk Systems': [
+        'Establish continuous risk monitoring and assessment procedures',
+        'Implement comprehensive technical documentation system',
+        'Deploy human oversight mechanisms with intervention capabilities',
+        'Set up automatic event logging and record-keeping infrastructure',
+        'Create transparency notices and user information protocols'
+      ],
+      'Transparency and Explainability Framework': [
+        'Deploy AI interaction disclosure mechanisms',
+        'Implement decision explanation generation system',
+        'Create user-facing documentation and help resources',
+        'Establish audit trails for all AI decisions',
+        'Set up feedback collection and response processes'
+      ],
+      'Risk Management System': [
+        'Conduct comprehensive risk identification workshops',
+        'Develop risk mitigation strategies and controls',
+        'Create incident response and escalation procedures',
+        'Implement continuous monitoring dashboards',
+        'Establish regular risk review and update cycles'
+      ],
+      'Data Governance Framework': [
+        'Implement data quality monitoring systems',
+        'Deploy bias detection and mitigation tools',
+        'Create data lineage and provenance tracking',
+        'Establish data retention and deletion policies',
+        'Set up privacy-preserving data handling procedures'
+      ],
+      'Human Oversight Framework': [
+        'Design intuitive human-machine interfaces',
+        'Create operator training and certification programs',
+        'Implement emergency stop and override mechanisms',
+        'Establish decision review and appeal processes',
+        'Deploy performance monitoring for human operators'
+      ]
+    };
+
+    // Return actions based on pack name, or generic actions
+    return actionsMap[pack.name] || [
+      'Review and assess current AI system configuration',
+      'Implement required technical controls and safeguards',
+      'Update documentation and compliance records',
+      'Train relevant personnel on new procedures',
+      'Schedule regular compliance reviews and audits'
+    ];
   };
 
   const toggleSystemSelection = (systemId: string) => {
@@ -568,6 +675,145 @@ export const PolicyPackDetail: React.FC = () => {
                   `Apply to ${selectedSystems.length} System${selectedSystems.length !== 1 ? 's' : ''}`
                 )}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Enhanced Success Modal */}
+      {showSuccessModal && appliedSystemsInfo && (
+        <div className="fixed inset-0 z-50 overflow-y-auto">
+          <div className="flex min-h-screen items-center justify-center p-4">
+            {/* Backdrop */}
+            <div
+              className="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity"
+              onClick={() => setShowSuccessModal(false)}
+            />
+
+            {/* Modal */}
+            <div className="relative w-full max-w-4xl transform rounded-lg bg-white shadow-2xl transition-all">
+              {/* Success Header */}
+              <div className="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4 rounded-t-lg">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white bg-opacity-20">
+                      <CheckCircle className="h-8 w-8 text-white" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-white">Policy Pack Successfully Applied!</h2>
+                      <p className="text-green-100">"{appliedSystemsInfo.policyPackName}" has been activated</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowSuccessModal(false)}
+                    className="text-white hover:text-green-100 transition-colors"
+                  >
+                    <X className="h-6 w-6" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Content */}
+              <div className="px-6 py-4">
+                {/* Summary Section */}
+                <div className="mb-6 rounded-lg bg-blue-50 p-4">
+                  <h3 className="mb-2 text-lg font-semibold text-blue-900">What This Means:</h3>
+                  <p className="text-blue-700">
+                    The policy pack has been successfully applied to {appliedSystemsInfo.systemCount} AI system{appliedSystemsInfo.systemCount !== 1 ? 's' : ''}.
+                    These systems are now governed by {appliedSystemsInfo.policiesApplied} compliance controls that will:
+                  </p>
+                </div>
+
+                {/* Applied Systems */}
+                <div className="mb-6">
+                  <h4 className="mb-3 font-semibold text-gray-900">AI Systems Now Under Governance:</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    {appliedSystemsInfo.systemNames.map((name: string, index: number) => (
+                      <div key={index} className="flex items-center space-x-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2">
+                        <CheckCircle className="h-5 w-5 text-green-600" />
+                        <span className="text-sm font-medium text-gray-900">{name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Key Actions */}
+                <div className="mb-6">
+                  <h4 className="mb-3 font-semibold text-gray-900">Key Actions Being Implemented:</h4>
+                  <div className="space-y-2">
+                    {appliedSystemsInfo.keyActions.map((action: string, index: number) => (
+                      <div key={index} className="flex items-start space-x-2">
+                        <div className="mt-1 h-2 w-2 rounded-full bg-blue-500" />
+                        <span className="text-sm text-gray-700">{action}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Compliance Timeline */}
+                <div className="mb-6 rounded-lg bg-yellow-50 p-4">
+                  <div className="flex items-start space-x-3">
+                    <AlertTriangle className="h-5 w-5 text-yellow-600 mt-0.5" />
+                    <div>
+                      <h4 className="font-semibold text-yellow-900">Next Steps:</h4>
+                      <ul className="mt-2 space-y-1 text-sm text-yellow-800">
+                        <li>• Technical controls will be activated within 24 hours</li>
+                        <li>• Documentation requirements must be completed within 7 days</li>
+                        <li>• First compliance review scheduled in 30 days</li>
+                        <li>• Continuous monitoring begins immediately</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Automatic Features */}
+                <div className="rounded-lg bg-gray-50 p-4">
+                  <h4 className="mb-2 font-semibold text-gray-900">Automated Governance Features Now Active:</h4>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-center space-x-2">
+                      <Shield className="h-4 w-4 text-blue-600" />
+                      <span className="text-gray-700">Real-time risk monitoring</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <FileText className="h-4 w-4 text-blue-600" />
+                      <span className="text-gray-700">Automated compliance reporting</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <AlertCircle className="h-4 w-4 text-blue-600" />
+                      <span className="text-gray-700">Violation alerts and notifications</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <BarChart className="h-4 w-4 text-blue-600" />
+                      <span className="text-gray-700">Performance metrics tracking</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex items-center justify-between border-t border-gray-200 px-6 py-4 bg-gray-50 rounded-b-lg">
+                <div className="flex items-center space-x-2 text-sm text-gray-600">
+                  <Calendar className="h-4 w-4" />
+                  <span>Policy effective immediately • {new Date().toLocaleString()}</span>
+                </div>
+                <div className="flex space-x-3">
+                  <button
+                    onClick={() => {
+                      setShowSuccessModal(false);
+                      navigate('/registry');
+                    }}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                  >
+                    View AI Registry
+                  </button>
+                  <button
+                    onClick={() => setShowSuccessModal(false)}
+                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

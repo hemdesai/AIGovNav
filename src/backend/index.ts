@@ -5,10 +5,8 @@ import helmet from 'helmet';
 import dotenv from 'dotenv';
 
 // Import routes
-import intakeRoutes from './routes/intake.js';
-import policyRoutes from './routes/policies.js';
-import documentRoutes from './routes/documents.js';
-import complianceRoutes from './routes/compliance.js';
+import intakeDbRoutes from './routes/intake-db.js';
+import policiesDbRoutes from './routes/policies-db.js';
 
 // Load environment variables
 dotenv.config();
@@ -18,14 +16,30 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(helmet());
+// Allow all origins in development mode for easier testing
 app.use(cors({
-  origin: [
-    process.env.FRONTEND_URL || 'http://localhost:5173',
-    'http://localhost:5174',
-    'http://localhost:5175', 
-    'http://localhost:5176',
-    'http://localhost:5177'
-  ],
+  origin: function(origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+
+    // In development, allow all origins
+    if (process.env.NODE_ENV === 'development') {
+      return callback(null, true);
+    }
+
+    // In production, use a whitelist
+    const allowedOrigins = [
+      process.env.FRONTEND_URL || 'http://localhost:5173',
+      'http://localhost:5173',
+      'http://10.32.15.218:5173'
+    ];
+
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 app.use(express.json());
@@ -55,11 +69,17 @@ app.get('/api', (req, res) => {
   });
 });
 
-// API Routes
-app.use('/api/v1/intake', intakeRoutes);
-app.use('/api/v1/policies', policyRoutes);
-app.use('/api/v1/documents', documentRoutes);
-app.use('/api/v1/compliance', complianceRoutes);
+// API Routes - Use database routes
+app.use('/api/v1/intake', intakeDbRoutes);
+app.use('/api/intake', intakeDbRoutes); // Also support simpler path
+console.log('✅ Using SQLite database routes for intake');
+app.use('/api/v1/policies', policiesDbRoutes);
+app.use('/api/v1/policy-pack', policiesDbRoutes); // Also support alternate path
+console.log('✅ Using SQLite database routes for policies');
+
+// Mock routes for other endpoints
+app.use('/api/v1/documents', (req, res) => res.json({ message: 'Documents endpoint (demo mode)', documents: [] }));
+app.use('/api/v1/compliance', (req, res) => res.json({ message: 'Compliance endpoint (demo mode)', status: 'compliant' }));
 
 // Start server
 app.listen(PORT, () => {

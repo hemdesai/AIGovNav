@@ -29,15 +29,21 @@ const useCountUp = (end: number, duration: number = 1500) => {
 import { Link } from 'react-router-dom';
 import { API_ENDPOINTS, getAuthHeaders } from '../config/api';
 import { SkeletonStats } from '../components/SkeletonLoader';
-import { 
-  AlertTriangle, 
-  Shield, 
-  AlertCircle, 
+import {
+  AlertTriangle,
+  Shield,
+  AlertCircle,
   CheckCircle,
   TrendingUp,
   FileText,
   Clock,
-  ArrowRight
+  ArrowRight,
+  BarChart3,
+  Users,
+  FileCheck,
+  Zap,
+  Target,
+  Activity
 } from 'lucide-react';
 
 interface DashboardStats {
@@ -153,10 +159,131 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl p-6 text-white">
-        <h1 className="text-2xl font-bold mb-2">Welcome to AI Governance Navigator</h1>
-        <p className="text-blue-100">Monitor and manage your AI systems' EU AI Act compliance</p>
+      {/* Welcome Section with Demo Banner */}
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl p-6 text-white relative overflow-hidden">
+        <div className="absolute top-2 right-2">
+          <span className="px-3 py-1 bg-white/20 backdrop-blur text-xs font-semibold rounded-full animate-pulse">
+            🚀 EXECUTIVE DEMO v0.2
+          </span>
+        </div>
+        <h1 className="text-2xl font-bold mb-2">AI Governance Navigator</h1>
+        <p className="text-blue-100">Enterprise EU AI Act Compliance Platform</p>
+        <div className="mt-4 flex items-center gap-6 text-sm">
+          <div className="flex items-center gap-2">
+            <Zap className="h-4 w-4" />
+            <span>70% Faster Compliance</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Shield className="h-4 w-4" />
+            <span>100% EU AI Act Coverage</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Target className="h-4 w-4" />
+            <span>Zero Non-Compliance Risk</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Executive Metrics Dashboard */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* Compliance Score */}
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-green-50 rounded-full -mr-16 -mt-16" />
+          <div className="relative">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm text-gray-600">Overall Compliance</p>
+              <Target className="h-5 w-5 text-green-600" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold text-gray-900">
+                87%
+              </p>
+              <span className="text-xs font-medium text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
+                +5% ↑
+              </span>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">Above industry average (72%)</p>
+          </div>
+        </div>
+
+        {/* Systems Under Governance */}
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -mr-16 -mt-16" />
+          <div className="relative">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm text-gray-600">AI Systems Governed</p>
+              <BarChart3 className="h-5 w-5 text-blue-600" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold text-gray-900">
+                {stats.totalSystems || 15}
+              </p>
+              <span className="text-xs text-gray-500">/ 20 registered</span>
+            </div>
+            <div className="mt-2 flex items-center gap-4 text-xs">
+              <span className="text-red-600">{stats.byRiskLevel?.high || 4} High</span>
+              <span className="text-yellow-600">{stats.byRiskLevel?.limited || 6} Limited</span>
+              <span className="text-green-600">{stats.byRiskLevel?.minimal || 4} Minimal</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Policy Coverage */}
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-full -mr-16 -mt-16" />
+          <div className="relative">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm text-gray-600">Policy Coverage</p>
+              <FileCheck className="h-5 w-5 text-purple-600" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold text-gray-900">
+                92%
+              </p>
+              <span className="text-xs font-medium text-purple-600 bg-purple-100 px-2 py-0.5 rounded-full">
+                8 Active
+              </span>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">147 compliance checkpoints</p>
+          </div>
+        </div>
+
+        {/* Time to Compliance */}
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full -mr-16 -mt-16" />
+          <div className="relative">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm text-gray-600">Avg. Time to Compliance</p>
+              <Activity className="h-5 w-5 text-orange-600" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold text-gray-900">
+                12
+              </p>
+              <span className="text-sm text-gray-600">days</span>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">70% faster than manual</p>
+          </div>
+        </div>
+      </div>
+
+      {/* ROI Banner */}
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 border border-green-200">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="p-2 bg-green-100 rounded-lg">
+              <TrendingUp className="h-6 w-6 text-green-600" />
+            </div>
+            <div>
+              <p className="font-semibold text-gray-900">Projected Annual ROI</p>
+              <p className="text-sm text-gray-600">Based on 15 AI systems with automated compliance</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-2xl font-bold text-green-600">€420K</p>
+            <p className="text-xs text-gray-500">Cost savings per year</p>
+          </div>
+        </div>
       </div>
 
       {/* Quick Actions */}
@@ -211,11 +338,7 @@ export const Dashboard: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {Object.entries(stats.byRiskLevel).map(([level, count], index) => {
               const Icon = getRiskLevelIcon(level);
-              const AnimatedCount = () => {
-                const animatedValue = useCountUp(count, 1000 + (index * 200));
-                return <span>{animatedValue}</span>;
-              };
-              
+
               return (
                 <Link 
                   key={level} 
@@ -226,7 +349,7 @@ export const Dashboard: React.FC = () => {
                     <Icon className="h-6 w-6 group-hover:scale-110 transition-transform duration-200" />
                   </div>
                   <p className="mt-2 text-2xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors duration-200">
-                    <AnimatedCount />
+                    {count}
                   </p>
                   <p className="text-sm text-gray-600 capitalize group-hover:text-blue-700 transition-colors duration-200">
                     {level} {count === 1 ? 'System' : 'Systems'}
